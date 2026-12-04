@@ -58,6 +58,29 @@
         flex-direction:column;
       }
 
+      /* soft green glow drifting behind everything */
+      .bg-glow{
+        position:fixed;
+        inset:-15%;
+        pointer-events:none;
+        background:radial-gradient(45% 38% at 50% 30%, rgba(168,246,108,.10), transparent 70%);
+        z-index:0;
+      }
+
+      /* title letters: individually revealed, with a sheen that travels through them */
+      h1.brand .ch{ display:inline-block; }
+      @supports ((-webkit-background-clip:text) or (background-clip:text)){
+        h1.brand .ch{
+          background-image:linear-gradient(100deg, var(--green) 42%, #f2ffd9 50%, var(--green) 58%);
+          background-size:250% 100%;
+          background-position:130% 0;
+          -webkit-background-clip:text;
+          background-clip:text;
+          color:transparent;
+          -webkit-text-fill-color:transparent;
+        }
+      }
+
       .top-line{
         text-align:center;
         color:var(--green);
@@ -104,6 +127,7 @@
         z-index:2;
         width:min(62%, 300px);
         margin:-14px auto 0;
+        overflow:hidden;
       }
       .photo-wrap img{
         display:block;
@@ -176,7 +200,7 @@
         font-weight:500;
         letter-spacing:-.015em;
         line-height:1.15;
-        transition:background .18s ease, color .18s ease;
+        transition:background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
         min-width:0;
         white-space:nowrap;
       }
@@ -190,7 +214,7 @@
         align-items:center;
         justify-content:center;
         color:var(--muted);
-        transition:background .18s ease, color .18s ease;
+        transition:background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
       }
       @media (max-width:360px){
         a.link-row .badge{ width:56px; height:56px; }
@@ -200,11 +224,15 @@
       a.link-row:focus-visible .pill{
         background:var(--green);
         color:#0b0a0b;
+        transform:translateY(-2px);
+        box-shadow:0 10px 28px rgba(168,246,108,.28);
       }
       a.link-row:hover .badge,
       a.link-row:focus-visible .badge{
         background:var(--green);
         color:#0b0a0b;
+        transform:translateY(-2px);
+        box-shadow:0 10px 28px rgba(168,246,108,.28);
       }
       a.link-row:focus-visible{ outline:2px solid var(--green); outline-offset:4px; border-radius:999px; }
       a.link-row:active .pill{ background:var(--green); color:#0b0a0b; }
@@ -248,18 +276,56 @@
       }
 
       @media (prefers-reduced-motion: no-preference){
-        .page{ animation:rise .5s ease both; }
-        @keyframes rise{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
+        /* living background: drifting glow + moving film grain */
+        .bg-glow{ animation:glowDrift 16s ease-in-out infinite alternate; }
+        body::before{ animation:grainShift 1.4s steps(3) infinite; }
+
+        /* staggered entrance */
+        .top-line{ animation:fadeUp .6s ease backwards; animation-delay:.05s; }
+        .photo-wrap{ animation:fadeUp .7s ease backwards; animation-delay:.55s; }
+        .meta{ animation:fadeUp .7s ease backwards; animation-delay:.8s; }
+        nav.links a.link-row{ animation:fadeUp .6s ease backwards; }
+        nav.links a.link-row:nth-child(1){ animation-delay:1s; }
+        nav.links a.link-row:nth-child(2){ animation-delay:1.15s; }
+        nav.links a.link-row:nth-child(3){ animation-delay:1.3s; }
+        footer{ animation:fadeUp .7s ease backwards; animation-delay:1.55s; }
+
+        /* title letters reveal one by one, then the sheen keeps travelling */
+        h1.brand .ch{
+          animation-name:letterIn, sheen;
+          animation-duration:.55s, 6.5s;
+          animation-timing-function:cubic-bezier(.2,.7,.3,1.15), ease-in-out;
+          animation-iteration-count:1, infinite;
+          animation-fill-mode:backwards, none;
+          animation-delay:calc(.15s + var(--i) * 55ms), calc(var(--i) * -110ms);
+        }
+
+        /* photo: slow breathing zoom (tilt is added by script on fine pointers) */
+        .photo-wrap img{ animation:photoZoom 9s ease-in-out infinite alternate; }
+
+        /* looping details */
+        .meta .schedule{ animation:softBlink 2.8s ease-in-out infinite; }
+        a.link-row.wa .pill{ animation:waPulse 3s ease-out infinite; }
+
+        @keyframes fadeUp{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:none;} }
+        @keyframes letterIn{ from{ opacity:0; transform:translateY(.35em) rotate(2deg);} to{ opacity:1; transform:none;} }
+        @keyframes sheen{ 0%{ background-position:130% 0; } 38%{ background-position:-130% 0; } 100%{ background-position:-130% 0; } }
+        @keyframes photoZoom{ from{ transform:scale(1);} to{ transform:scale(1.06);} }
+        @keyframes softBlink{ 0%,100%{ opacity:1;} 50%{ opacity:.45;} }
+        @keyframes waPulse{ 0%{ box-shadow:0 0 0 0 rgba(168,246,108,.28);} 70%{ box-shadow:0 0 0 12px rgba(168,246,108,0);} 100%{ box-shadow:0 0 0 0 rgba(168,246,108,0);} }
+        @keyframes glowDrift{ from{ transform:translate3d(-3%,-2%,0) scale(1);} to{ transform:translate3d(3%,3%,0) scale(1.12);} }
+        @keyframes grainShift{ 0%{ background-position:0 0;} 33%{ background-position:30px 18px;} 66%{ background-position:-24px 40px;} 100%{ background-position:0 0;} }
       }
     </style>
   </head>
   <body>
+    <div class="bg-glow" aria-hidden="true"></div>
     <div class="page">
       <p class="top-line">Branding&nbsp; Estratégia&nbsp; &amp;&nbsp; Design</p>
 
       <h1 class="brand" aria-label="Brand Creative">
-        <span class="b1">Brand</span>
-        <span class="b2">Creative</span>
+        <span class="b1" aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">r</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">n</span><span class="ch" style="--i:4">d</span></span>
+        <span class="b2" aria-hidden="true"><span class="ch" style="--i:5">C</span><span class="ch" style="--i:6">r</span><span class="ch" style="--i:7">e</span><span class="ch" style="--i:8">a</span><span class="ch" style="--i:9">t</span><span class="ch" style="--i:10">i</span><span class="ch" style="--i:11">v</span><span class="ch" style="--i:12">e</span></span>
       </h1>
 
       <div class="photo-wrap">
@@ -278,7 +344,7 @@
           <span class="pill"><span>behance.net/edu_branding</span></span>
         </a>
 
-        <a class="link-row" href="https://wa.me/5521986876323" target="_blank" rel="noopener" aria-label="Fale comigo no WhatsApp">
+        <a class="link-row wa" href="https://wa.me/5521986876323" target="_blank" rel="noopener" aria-label="Fale comigo no WhatsApp">
           <span class="pill"><span>Fale comigo no WhatsApp</span></span>
           <span class="badge" aria-hidden="true">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2m0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23m4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.38-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28"/></svg>
@@ -303,5 +369,30 @@
         <p class="sign">edu©branding</p>
       </footer>
     </div>
+    <script>
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var wrap = document.querySelector('.photo-wrap');
+        if (!wrap || reduce || !fine) return;
+        wrap.style.transition = 'transform .35s ease-out';
+        wrap.style.willChange = 'transform';
+        var raf = null;
+        wrap.addEventListener('pointermove', function (e) {
+          var r = wrap.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          if (raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(function () {
+            wrap.style.transform =
+              'perspective(700px) rotateX(' + (-y * 7).toFixed(2) + 'deg) rotateY(' + (x * 9).toFixed(2) + 'deg)';
+          });
+        });
+        wrap.addEventListener('pointerleave', function () {
+          if (raf) cancelAnimationFrame(raf);
+          wrap.style.transform = '';
+        });
+      })();
+    </script>
   </body>
 </html>
