@@ -58,29 +58,6 @@
         flex-direction:column;
       }
 
-      /* soft green glow drifting behind everything */
-      .bg-glow{
-        position:fixed;
-        inset:-15%;
-        pointer-events:none;
-        background:radial-gradient(45% 38% at 50% 30%, rgba(168,246,108,.10), transparent 70%);
-        z-index:0;
-      }
-
-      /* title letters: individually revealed, with a sheen that travels through them */
-      h1.brand .ch{ display:inline-block; }
-      @supports ((-webkit-background-clip:text) or (background-clip:text)){
-        h1.brand .ch{
-          background-image:linear-gradient(100deg, var(--green) 42%, #f2ffd9 50%, var(--green) 58%);
-          background-size:250% 100%;
-          background-position:130% 0;
-          -webkit-background-clip:text;
-          background-clip:text;
-          color:transparent;
-          -webkit-text-fill-color:transparent;
-        }
-      }
-
       .top-line{
         text-align:center;
         color:var(--green);
@@ -276,56 +253,22 @@
       }
 
       @media (prefers-reduced-motion: no-preference){
-        /* living background: drifting glow + moving film grain */
-        .bg-glow{ animation:glowDrift 16s ease-in-out infinite alternate; }
-        body::before{ animation:grainShift 1.4s steps(3) infinite; }
-
-        /* staggered entrance */
-        .top-line{ animation:fadeUp .6s ease backwards; animation-delay:.05s; }
-        .photo-wrap{ animation:fadeUp .7s ease backwards; animation-delay:.55s; }
-        .meta{ animation:fadeUp .7s ease backwards; animation-delay:.8s; }
-        nav.links a.link-row{ animation:fadeUp .6s ease backwards; }
-        nav.links a.link-row:nth-child(1){ animation-delay:1s; }
-        nav.links a.link-row:nth-child(2){ animation-delay:1.15s; }
-        nav.links a.link-row:nth-child(3){ animation-delay:1.3s; }
-        footer{ animation:fadeUp .7s ease backwards; animation-delay:1.55s; }
-
-        /* title letters reveal one by one, then the sheen keeps travelling */
-        h1.brand .ch{
-          animation-name:letterIn, sheen;
-          animation-duration:.55s, 6.5s;
-          animation-timing-function:cubic-bezier(.2,.7,.3,1.15), ease-in-out;
-          animation-iteration-count:1, infinite;
-          animation-fill-mode:backwards, none;
-          animation-delay:calc(.15s + var(--i) * 55ms), calc(var(--i) * -110ms);
-        }
-
-        /* photo: slow breathing zoom (tilt is added by script on fine pointers) */
-        .photo-wrap img{ animation:photoZoom 9s ease-in-out infinite alternate; }
-
-        /* looping details */
+        /* looping details (photo tilt is added by script on fine pointers) */
         .meta .schedule{ animation:softBlink 2.8s ease-in-out infinite; }
         a.link-row.wa .pill{ animation:waPulse 3s ease-out infinite; }
 
-        @keyframes fadeUp{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:none;} }
-        @keyframes letterIn{ from{ opacity:0; transform:translateY(.35em) rotate(2deg);} to{ opacity:1; transform:none;} }
-        @keyframes sheen{ 0%{ background-position:130% 0; } 38%{ background-position:-130% 0; } 100%{ background-position:-130% 0; } }
-        @keyframes photoZoom{ from{ transform:scale(1);} to{ transform:scale(1.06);} }
         @keyframes softBlink{ 0%,100%{ opacity:1;} 50%{ opacity:.45;} }
         @keyframes waPulse{ 0%{ box-shadow:0 0 0 0 rgba(168,246,108,.28);} 70%{ box-shadow:0 0 0 12px rgba(168,246,108,0);} 100%{ box-shadow:0 0 0 0 rgba(168,246,108,0);} }
-        @keyframes glowDrift{ from{ transform:translate3d(-3%,-2%,0) scale(1);} to{ transform:translate3d(3%,3%,0) scale(1.12);} }
-        @keyframes grainShift{ 0%{ background-position:0 0;} 33%{ background-position:30px 18px;} 66%{ background-position:-24px 40px;} 100%{ background-position:0 0;} }
       }
     </style>
   </head>
   <body>
-    <div class="bg-glow" aria-hidden="true"></div>
     <div class="page">
       <p class="top-line">Branding&nbsp; Estratégia&nbsp; &amp;&nbsp; Design</p>
 
-      <h1 class="brand" aria-label="Brand Creative">
-        <span class="b1" aria-hidden="true"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">r</span><span class="ch" style="--i:2">a</span><span class="ch" style="--i:3">n</span><span class="ch" style="--i:4">d</span></span>
-        <span class="b2" aria-hidden="true"><span class="ch" style="--i:5">C</span><span class="ch" style="--i:6">r</span><span class="ch" style="--i:7">e</span><span class="ch" style="--i:8">a</span><span class="ch" style="--i:9">t</span><span class="ch" style="--i:10">i</span><span class="ch" style="--i:11">v</span><span class="ch" style="--i:12">e</span></span>
+      <h1 class="brand">
+        <span class="b1">Brand</span>
+        <span class="b2">Creative</span>
       </h1>
 
       <div class="photo-wrap">
